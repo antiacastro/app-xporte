@@ -991,7 +991,6 @@ function renderDetalle(){
     <div class="sheet-body">
       <p style="margin:0">${esc(q.descripcion)}</p>
       ${criteriosCompletos(q) ? `<div class="crit">
-        <h4>Qué te vas a encontrar</h4>
         <div style="display:flex;gap:6px;flex-wrap:wrap">${lvlTag(q.nivel_minimo)}${intTag(q.intensidad)}</div>
         <p style="font-size:12.5px;color:var(--muted);margin-top:-4px">Intensidad ${q.intensidad.toLowerCase()}: ${INT_INFO[q.intensidad] || ''}.</p>
         <p><b>Requisitos para apuntarse:</b> ${esc(q.requisitos)}</p>
@@ -1047,7 +1046,7 @@ function renderCrear(){
         <div class="field"><label for="c-info">Información quedada</label>
           <textarea class="input" id="c-info" name="info_quedada" maxlength="1000" rows="6" placeholder="Ej. Empezamos con 10 min de trote suave y movilidad. Después, 6 series de 800 m a ritmo de 5 km con 2 min de recuperación. Terminamos con 5 min de estiramientos."></textarea>
           <span class="hint">Escribe la información principal de la quedada: qué se va a hacer, cuánto tiempo, a qué ritmo…</span>
-          <p class="err" id="err-info"></p></div>
+          <p class="err" id="err-info_quedada"></p></div>
       </fieldset>
       <div class="field"><label for="c-zona">Zona</label><select class="input" id="c-zona" name="zona">${ZONAS.map(z => `<option>${z}</option>`).join('')}</select></div>
       <div class="row2">
@@ -1470,7 +1469,7 @@ document.addEventListener('submit', async e => {
     if (v.requisitos.length < 10) errs.requisitos = 'Explica qué hace falta para apuntarse (mínimo 10 caracteres).';
     // Información de la quedada (obligatoria). Se guarda en la columna parte_principal
     const info = (fd.get('info_quedada') || '').trim();
-    if (info.length < 20) errs.info = 'Escribe la información de la quedada (mínimo 20 caracteres).';
+    if (info.length < 20) errs.info_quedada = 'Escribe la información de la quedada (mínimo 20 caracteres).';
     v.parte_principal = info; v.calentamiento = null; v.vuelta_calma = null;
     if (!v.fecha) errs.fecha = 'Elige una fecha.'; else if (v.fecha < ymd(HOY)) errs.fecha = 'La fecha no puede ser anterior a hoy.';
     if (!v.hora) errs.hora = 'Elige una hora.';
