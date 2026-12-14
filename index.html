@@ -637,7 +637,6 @@ function cardQuedada(q){
     <span class="qbody">
       <span class="qtop"><span class="sport">${esc(d.nombre)}</span>${pillEstado(estadoVisible(q))}</span>
       <span class="qdesc">${esc(q.descripcion)}</span>
-      ${tareasResumen(q) ? `<span class="qtareas">${esc(tareasResumen(q))}</span>` : ''}
       <span class="qmeta">${q.hora} · ${durTxt(q.duracion)} · ${esc(q.zona)}</span>
       <span class="qfoot"><span style="display:flex;gap:6px;flex-wrap:wrap">${lvlTag(q.nivel_minimo)}${intTag(q.intensidad)}${q.estado==='abierta' && !llegaMinimo(q) ? '<span class="pill pill-cancelada">Falta gente</span>' : ''}${q.estado==='abierta' && faltaMaterial(q) ? '<span class="pill pill-completa">Falta material</span>' : ''}${pend ? '<span class="pill pill-completa">Valoración pendiente</span>' : ''}</span><span class="plazas">${rol ? `<span class="pill pill-rol">${rol}</span> ` : ''}${inscritos(q).length}/${q.max_participantes} plazas</span></span>
       ${rapido ? `<span class="qquick">${rapido}</span>` : ''}
@@ -994,9 +993,7 @@ function renderDetalle(){
         <div style="display:flex;gap:6px;flex-wrap:wrap">${lvlTag(q.nivel_minimo)}${intTag(q.intensidad)}</div>
         <p style="font-size:12.5px;color:var(--muted);margin-top:-4px">Intensidad ${q.intensidad.toLowerCase()}: ${INT_INFO[q.intensidad] || ''}.</p>
         <p><b>Requisitos para apuntarse:</b> ${esc(q.requisitos)}</p>
-        ${!q.calentamiento && !q.vuelta_calma ? `<h4 style="margin-top:4px">Información quedada</h4><p style="white-space:pre-line">${esc(q.parte_principal)}</p>` : `<h4 style="margin-top:4px">Tareas de la sesión</h4>
-        <ul class="fases">${tareasDe(q).map(t => `<li><b>${t.fase}</b><span><span style="font-weight:700">${esc(t.txt)}</span>${t.info ? `<br><span style="font-size:13px;color:var(--muted)">${esc(t.info)}</span>` : ''}</span>${t.min ? `<span class="tmins">${t.min} min</span>` : ''}</li>`).join('')}</ul>
-        ${tareasDe(q).every(t => t.min) ? `<p style="font-size:12.5px;color:var(--muted)">Total: ${tareasDe(q).reduce((s, t) => s + t.min, 0)} min de ${q.duracion}</p>` : ''}`}</div>` : ''}
+        <h4 style="margin-top:4px">Información quedada</h4><p style="white-space:pre-line">${esc(infoQuedada(q))}</p></div>` : ''}
       <div class="facts">
         <div class="fact" style="grid-column:1/-1"><span>Fecha</span><b>${fLarga(q.fecha)}</b></div>
         <div class="fact"><span>Hora</span><b>${q.hora}</b></div>
@@ -1075,6 +1072,15 @@ function tareasDe(q){
   (q.parte_principal || '').split('\n').filter(x => x.trim()).forEach((l, i, arr) => ls.push({fase: arr.length > 1 || parseTarea(l).min ? `Ejercicio ${i + 1}` : 'Parte principal', ...parseTarea(l)}));
   if (q.vuelta_calma) ls.push({fase: 'Vuelta a la calma', ...parseTarea(q.vuelta_calma)});
   return ls;
+}
+// Texto de «Información quedada». Las quedadas antiguas (calentamiento / ejercicios / vuelta a la calma por separado) se pasan a texto, una línea por parte
+function infoQuedada(q){
+  const antigua = q.calentamiento || q.vuelta_calma || (q.parte_principal || '').split('\n').some(l => parseTarea(l).min);
+  if (!antigua) return q.parte_principal || '';
+  return tareasDe(q).map(t => {
+    const cab = t.fase.startsWith('Ejercicio') || t.fase === 'Parte principal' ? t.txt : `${t.fase}: ${t.txt.charAt(0).toLowerCase() + t.txt.slice(1)}`;
+    return `${cab}${t.min ? ` (${t.min} min)` : ''}.${t.info ? ' ' + t.info : ''}`.replace(/\.\./g, '.');
+  }).join('\n');
 }
 const tareasResumen = q => { const t = tareasDe(q); return t.length && t.every(x => x.min) ? t.map(x => `${x.fase === 'Calentamiento' || x.fase === 'Vuelta a la calma' ? x.fase : x.txt} ${x.min}'`).join(' · ') : ''; };
 function totalTareas(){
