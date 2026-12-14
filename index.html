@@ -1077,9 +1077,10 @@ function tareasDe(q){
 function infoQuedada(q){
   const antigua = q.calentamiento || q.vuelta_calma || (q.parte_principal || '').split('\n').some(l => parseTarea(l).min);
   if (!antigua) return q.parte_principal || '';
-  return tareasDe(q).map(t => {
-    const cab = t.fase.startsWith('Ejercicio') || t.fase === 'Parte principal' ? t.txt : `${t.fase}: ${t.txt.charAt(0).toLowerCase() + t.txt.slice(1)}`;
-    return `${cab}${t.min ? ` (${t.min} min)` : ''}.${t.info ? ' ' + t.info : ''}`.replace(/\.\./g, '.');
+  const min1 = x => x ? x.charAt(0).toLowerCase() + x.slice(1) : x;
+  return tareasDe(q).map((t, i, ls) => {
+    const ini = t.fase === 'Calentamiento' || i === 0 ? 'Empezamos con ' : t.fase === 'Vuelta a la calma' ? 'Terminamos con ' : ls[i - 1].fase === 'Calentamiento' ? 'Después, ' : 'Luego, ';
+    return `${ini}${min1(t.txt)}${t.min ? ` (${t.min} min)` : ''}.${t.info ? ' ' + t.info : ''}`.replace(/\.\./g, '.');
   }).join('\n');
 }
 const tareasResumen = q => { const t = tareasDe(q); return t.length && t.every(x => x.min) ? t.map(x => `${x.fase === 'Calentamiento' || x.fase === 'Vuelta a la calma' ? x.fase : x.txt} ${x.min}'`).join(' · ') : ''; };
