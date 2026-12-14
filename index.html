@@ -999,7 +999,7 @@ function renderDetalle(){
         <div class="fact"><span>Hora</span><b>${q.hora}</b></div>
         <div class="fact"><span>Duración</span><b>${durTxt(q.duracion)}</b></div>
         <div class="fact"><span>Zona</span><b>${esc(q.zona)}</b></div>
-        <div class="fact"><span>Plazas libres</span><b>${Math.max(0, q.max_participantes - n)} de ${q.max_participantes}</b><div class="sbar"><span style="width:${Math.max(0, 100 - n/q.max_participantes*100)}%"></span></div></div>
+        <div class="fact"><span>Plazas libres</span><b>${Math.max(0, q.max_participantes - n)} de ${q.max_participantes}</b><div class="sbar"><span style="width:${Math.min(100, n/q.max_participantes*100)}%"></span></div></div>
       </div>
       ${q.estado === 'abierta' ? (llegaMinimo(q)
         ? `<div class="minnote ok"><b>Mínimo alcanzado.</b> Sois ${personas(q)} personas contando a quien organiza (mínimo ${minDe(q)}).</div>`
